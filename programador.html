@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Área do Programador — Torre Corporativa de IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --tci-bg-0: #e9e2d6; --tci-bg-1: #f4efe6; --tci-ink: #2c241c; --tci-ink-dim: #6b5f51;
+    --tci-paper: #fffdf9; --tci-linha: rgba(44,36,28,0.12); --tci-sombra: 0 12px 28px rgba(44,36,28,0.14);
+    --tci-raio: 16px; --tci-radar: #2f8fc2; --tci-hunter: #d98a33; --tci-spark: #c94577;
+    --tci-pixel: #7c5cd9; --tci-closer: #2e9e6b;
+  }
+  #tci-pagina * { box-sizing: border-box; }
+  #tci-pagina {
+    background: linear-gradient(180deg, var(--tci-bg-1), var(--tci-bg-0) 70%);
+    color: var(--tci-ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    padding: 1px 0;
+  }
+  #tci-pagina a { color: inherit; }
+
+  /* ----------------------------------------------------------- cadeado -- */
+  .tci-cadeado {
+    min-height: 60vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px 20px;
+  }
+  .tci-cadeado-card {
+    max-width: 380px; width: 100%;
+    background: var(--tci-paper); border: 1px solid var(--tci-linha);
+    border-radius: var(--tci-raio); box-shadow: var(--tci-sombra);
+    padding: 28px; text-align: center;
+  }
+  .tci-cadeado-card h1 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; margin: 0 0 10px; }
+  .tci-cadeado-card .tci-aviso-seguranca { font-size: 12px; color: var(--tci-ink-dim); margin: 0 0 18px; }
+  .tci-cadeado-card input {
+    width: 100%; font: inherit; font-size: 14px; padding: 11px 12px; border-radius: 10px;
+    border: 1px solid rgba(44,36,28,0.25); margin-bottom: 10px;
+  }
+  .tci-cadeado-card button {
+    width: 100%; font: inherit; font-weight: 700; font-size: 14px; padding: 12px;
+    border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(180deg, #3a3029, #241d18); color: #fdf6ec;
+  }
+  .tci-erro-senha { min-height: 18px; font-size: 12.5px; color: #a3362a; margin: 8px 0 0; }
+
+  /* ------------------------------------------------------------ layout -- */
+  .tci-envoltorio { width: 100%; max-width: 1180px; margin: 0 auto; padding: 28px 24px 100px; }
+  .tci-topo { display: flex; flex-direction: column; gap: 18px; margin-bottom: 34px; }
+  .tci-marca { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .tci-marca h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(22px, 3.2vw, 30px); }
+  .tci-subtitulo { margin: 0; color: var(--tci-ink-dim); font-size: 14px; }
+
+  .tci-painel-comando {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end;
+    background: var(--tci-paper); border: 1px solid var(--tci-linha); border-radius: var(--tci-raio);
+    padding: 18px; box-shadow: var(--tci-sombra);
+  }
+  .tci-campo { display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; min-width: 0; }
+  .tci-campo label { font-size: 12px; font-weight: 600; color: var(--tci-ink-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+  .tci-campo input { font: inherit; font-size: 14px; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(44,36,28,0.2); background: #fff; }
+  .tci-btn-ativar {
+    flex: 0 0 auto; font: inherit; font-weight: 700; font-size: 14px; padding: 13px 22px; border-radius: 10px;
+    border: none; cursor: pointer; background: linear-gradient(180deg, #3a3029, #241d18); color: #fdf6ec;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .tci-btn-ativar:disabled { opacity: 0.55; cursor: progress; }
+
+  .tci-aviso-topo { font-size: 13px; padding: 10px 14px; border-radius: 10px; display: none; }
+  .tci-aviso-topo.tci-mostrar { display: block; }
+  .tci-aviso-topo.tci-erro { background: #fbe4df; color: #7a2c1f; }
+  .tci-aviso-topo.tci-ok { background: #e2f3ea; color: #1d5c3e; }
+
+  /* ------------------------------------------------------------- prédio -- */
+  .tci-predio { position: relative; border-radius: 22px; overflow: hidden; box-shadow: var(--tci-sombra); border: 1px solid rgba(44,36,28,0.18); background: #cfd9df; }
+  .tci-telhado { position: relative; height: 46px; background: linear-gradient(180deg, #8d99a1, #717d85); border-bottom: 3px solid rgba(0,0,0,0.18); }
+  .tci-telhado::before { content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 54px; height: 20px; border-radius: 4px 4px 0 0; background: #5d6670; }
+  .tci-telhado::after { content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 3px; height: 14px; background: #5d6670; }
+
+  .tci-andar { position: relative; display: grid; grid-template-columns: 1fr; min-height: 300px; }
+  .tci-andar-superior { background: #dfe6ea; }
+  .tci-andar-inferior { background: #d2dade; border-top: 6px solid rgba(0,0,0,0.12); }
+
+  .tci-janela-fundo { position: absolute; inset: 0 0 auto 0; height: 100%; background: linear-gradient(180deg, #bfe0f2 0%, #e7f3f8 62%, #eef6f4 100%); opacity: 0.9; }
+  .tci-andar-inferior .tci-janela-fundo { background: linear-gradient(180deg, #a9c9dd 0%, #cfe0e6 60%, #e3ece6 100%); opacity: 0.55; }
+  .tci-skyline { position: absolute; bottom: 0; left: 0; right: 0; height: 62%; }
+
+  .tci-vidraca { position: absolute; top: 18px; bottom: 56px; left: 4%; right: 4%; border: 10px solid rgba(255,255,255,0.5); border-bottom: none; border-radius: 10px 10px 0 0; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3); pointer-events: none; }
+  .tci-vidraca::before, .tci-vidraca::after { content: ''; position: absolute; top: 0; bottom: 0; width: 10px; background: rgba(255,255,255,0.5); }
+  .tci-vidraca::before { left: 33%; } .tci-vidraca::after { left: 66%; }
+
+  .tci-piso { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background-size: 64px 100%; }
+  .tci-piso-clara { background-color: #d9bd8d; background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 64px), linear-gradient(180deg, #e7cda0, #c8a877); }
+  .tci-piso-escura { background-color: #5a3a26; background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 2px, transparent 2px 64px), linear-gradient(180deg, #6b4630, #4a2d1c); }
+
+  .tci-estacoes { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; align-items: end; height: 100%; padding: 72px 36px 54px; }
+  .tci-estacoes > .tci-estacao:not(:first-child) { border-left: 1px solid rgba(255,255,255,0.65); box-shadow: -7px 0 12px -7px rgba(255,255,255,0.45) inset; }
+
+  .tci-estacao { --cor: #888; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 14px; text-align: center; }
+
+  .tci-balao-fala { position: relative; max-width: 220px; min-height: 20px; margin-bottom: 8px; padding: 8px 12px; border-radius: 12px; background: #fffdf9; border: 1px solid rgba(44,36,28,0.15); box-shadow: 0 6px 14px rgba(44,36,28,0.12); font-size: 12.5px; opacity: 0; transform: translateY(6px) scale(0.96); transition: opacity 0.25s ease, transform 0.25s ease; }
+  .tci-balao-fala::after { content: ''; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); border-width: 7px 7px 0 7px; border-style: solid; border-color: #fffdf9 transparent transparent transparent; }
+  .tci-estacao.tci-ativo .tci-balao-fala, .tci-estacao.tci-concluido .tci-balao-fala.tci-mostrar-fixo { opacity: 1; transform: translateY(0) scale(1); }
+
+  .tci-robo { width: 74px; height: 86px; overflow: visible; }
+  .tci-robo .tci-led { fill: #cfcfcf; transition: fill 0.25s ease; }
+  .tci-estacao.tci-ativo .tci-robo .tci-led { fill: var(--cor); filter: drop-shadow(0 0 4px var(--cor)); }
+  .tci-estacao.tci-concluido .tci-robo .tci-led { fill: #4caf7d; }
+  .tci-robo .tci-braco-esq, .tci-robo .tci-braco-dir { transform-origin: top center; }
+  .tci-estacao.tci-ativo .tci-robo .tci-braco-esq { animation: tci-digitar 0.42s ease-in-out infinite alternate; }
+  .tci-estacao.tci-ativo .tci-robo .tci-braco-dir { animation: tci-digitar 0.42s ease-in-out infinite alternate-reverse; }
+  @keyframes tci-digitar { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+  .tci-estacao.tci-ativo .tci-robo { animation: tci-balancar 1.6s ease-in-out infinite; }
+  @keyframes tci-balancar { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-1.2deg); } }
+
+  .tci-mesa { width: 108px; height: 46px; margin-top: -6px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #8a6a46, #6a4e32); box-shadow: 0 6px 10px rgba(0,0,0,0.18); position: relative; }
+  .tci-mesa .tci-monitor { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: 40px; height: 26px; border-radius: 4px; background: #2a2a2a; }
+  .tci-mesa .tci-monitor .tci-tela { position: absolute; inset: 3px; border-radius: 2px; background: #0d1a22; transition: background 0.25s ease, box-shadow 0.25s ease; }
+  .tci-estacao.tci-ativo .tci-mesa .tci-monitor .tci-tela { background: var(--cor); box-shadow: 0 0 10px var(--cor); }
+  .tci-estacao.tci-concluido .tci-mesa .tci-monitor .tci-tela { background: #4caf7d; }
+
+  .tci-rotulo { margin-top: 10px; }
+  .tci-rotulo .tci-nome { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; }
+  .tci-rotulo .tci-funcao { font-size: 11.5px; color: var(--tci-ink-dim); }
+  .tci-rotulo .tci-ala { font-size: 10.5px; color: var(--tci-ink-dim); opacity: 0.8; }
+
+  .tci-status-pill { margin-top: 6px; font-size: 10.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(44,36,28,0.08); color: var(--tci-ink-dim); }
+  .tci-estacao.tci-ativo .tci-status-pill { background: color-mix(in srgb, var(--cor) 20%, white); color: var(--cor); }
+  .tci-estacao.tci-concluido .tci-status-pill { background: #e2f3ea; color: #1d5c3e; }
+
+  .tci-eixo-central { position: absolute; top: 46px; bottom: 0; left: 50%; width: 20px; transform: translateX(-50%); z-index: 3; pointer-events: none; }
+  .tci-eixo-central .tci-duto { position: absolute; inset: 0; background: linear-gradient(180deg, #3a3f44, #23262a); border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+  .tci-particula { position: absolute; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--cor-particula, #ffd56b); box-shadow: 0 0 10px 3px var(--cor-particula, #ffd56b); animation: tci-descer 1.1s ease-in forwards; }
+  @keyframes tci-descer { from { top: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { top: 100%; opacity: 0; } }
+
+  .tci-resultados { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+  .tci-resultados-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .tci-resultados-cabecalho h3 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; margin: 0; }
+  .tci-btn-exportar { font: inherit; font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(44,36,28,0.25); background: var(--tci-paper); cursor: pointer; }
+  .tci-btn-exportar:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .tci-grade-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .tci-card-resultado { background: var(--tci-paper); border: 1px solid var(--tci-linha); border-radius: var(--tci-raio); padding: 18px; box-shadow: var(--tci-sombra); display: flex; flex-direction: column; gap: 10px; border-top: 4px solid var(--cor, #888); }
+  .tci-card-resultado .tci-cabecalho-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tci-card-resultado h4 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 15px; }
+  .tci-btn-copiar { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(44,36,28,0.2); background: #fff; cursor: pointer; }
+  .tci-btn-copiar:disabled { opacity: 0.4; cursor: not-allowed; }
+  .tci-conteudo-card { font-size: 13.5px; }
+  .tci-conteudo-card.tci-vazio { color: var(--tci-ink-dim); font-style: italic; }
+  .tci-conteudo-card ul, .tci-conteudo-card ol { margin: 4px 0; padding-left: 20px; }
+  .tci-conteudo-card p { margin: 6px 0; }
+  .tci-tabela-empresas { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  .tci-tabela-empresas th, .tci-tabela-empresas td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--tci-linha); }
+  .tci-tabela-empresas th { color: var(--tci-ink-dim); font-weight: 600; }
+  .tci-nota-rodape { margin-top: 28px; font-size: 12px; color: var(--tci-ink-dim); text-align: center; }
+
+  @media (max-width: 760px) {
+    .tci-estacoes { padding: 60px 14px 44px; grid-template-columns: 1fr 1fr; gap: 20px 0; }
+    .tci-painel-comando { flex-direction: column; align-items: stretch; }
+    .tci-btn-ativar { width: 100%; justify-content: center; }
+  }
+  @media (max-width: 480px) { .tci-estacoes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="tci-pagina">
+
+  <div id="tci-cadeado" class="tci-cadeado">
+    <div class="tci-cadeado-card">
+      <h1>🔒 Área do Programador</h1>
+      <p class="tci-aviso-seguranca">Trava simples de acesso, não é segurança de verdade — qualquer pessoa com acesso ao código-fonte desta página pode contorná-la. Não é usada para proteger as chaves de API (elas ficam só no servidor).</p>
+      <input type="password" id="tci-senha" placeholder="Senha" autocomplete="off">
+      <button type="button" id="tci-entrar">Entrar</button>
+      <p class="tci-erro-senha" id="tci-erro-senha"></p>
+    </div>
+  </div>
+
+  <div id="tci-conteudo" hidden>
+    <div class="tci-envoltorio">
+
+      <header class="tci-topo">
+        <div class="tci-marca">
+          <h2>Torre Corporativa de IA</h2>
+          <p class="tci-subtitulo">Radar · Hunter · Spark · Pixel · Closer — 5 robôs prospectando e criando marketing B2B</p>
+        </div>
+
+        <form class="tci-painel-comando" id="tci-form-torre">
+          <div class="tci-campo">
+            <label for="tci-campo-servico">O que sua empresa oferece</label>
+            <input type="text" id="tci-campo-servico" placeholder="Ex: Automação industrial, painéis elétricos e supervisórios" autocomplete="off">
+          </div>
+          <div class="tci-campo">
+            <label for="tci-campo-nicho">Tipo de cliente / nicho</label>
+            <input type="text" id="tci-campo-nicho" placeholder="Ex: Indústrias plásticas e moveleiras" autocomplete="off">
+          </div>
+          <div class="tci-campo">
+            <label for="tci-campo-cidade">Cidade / região</label>
+            <input type="text" id="tci-campo-cidade" placeholder="Ex: São Bento do Sul e Joinville" autocomplete="off">
+          </div>
+          <button type="submit" class="tci-btn-ativar" id="tci-btn-ativar">Colocar Equipe para Trabalhar</button>
+        </form>
+
+        <div class="tci-aviso-topo" id="tci-aviso-topo" role="status"></div>
+      </header>
+
+      <section class="tci-predio" aria-label="Torre corporativa em corte, com os cinco robôs trabalhando">
+        <div class="tci-telhado" aria-hidden="true"></div>
+        <div class="tci-andar tci-andar-superior">
+          <div class="tci-janela-fundo" aria-hidden="true">
+            <svg class="tci-skyline" viewBox="0 0 400 120" preserveAspectRatio="none">
+              <circle cx="330" cy="26" r="16" fill="#fff3c4"></circle>
+              <rect x="10" y="55" width="34" height="65" fill="#9fc0d6"></rect>
+              <rect x="52" y="35" width="26" height="85" fill="#8fb2cb"></rect>
+              <rect x="86" y="68" width="30" height="52" fill="#a7c6da"></rect>
+              <rect x="124" y="44" width="22" height="76" fill="#93b5cd"></rect>
+              <rect x="230" y="60" width="28" height="60" fill="#9fc0d6"></rect>
+              <rect x="266" y="30" width="24" height="90" fill="#8bb0ca"></rect>
+              <rect x="300" y="72" width="34" height="48" fill="#a7c6da"></rect>
+              <rect x="360" y="50" width="26" height="70" fill="#93b5cd"></rect>
+            </svg>
+          </div>
+          <div class="tci-vidraca" aria-hidden="true"></div>
+          <div class="tci-piso tci-piso-clara" aria-hidden="true"></div>
+          <div class="tci-estacoes" id="tci-estacoes-superior"></div>
+        </div>
+
+        <div class="tci-eixo-central" id="tci-eixo-central" aria-hidden="true"><div class="tci-duto"></div></div>
+
+        <div class="tci-andar tci-andar-inferior">
+          <div class="tci-janela-fundo" aria-hidden="true">
+            <svg class="tci-skyline" viewBox="0 0 400 120" preserveAspectRatio="none">
+              <rect x="10" y="55" width="34" height="65" fill="#7e97a3"></rect>
+              <rect x="52" y="35" width="26" height="85" fill="#718a98"></rect>
+              <rect x="86" y="68" width="30" height="52" fill="#86a0ac"></rect>
+              <rect x="230" y="60" width="28" height="60" fill="#7e97a3"></rect>
+              <rect x="266" y="30" width="24" height="90" fill="#718a98"></rect>
+              <rect x="300" y="72" width="34" height="48" fill="#86a0ac"></rect>
+            </svg>
+          </div>
+          <div class="tci-vidraca" aria-hidden="true"></div>
+          <div class="tci-piso tci-piso-escura" aria-hidden="true"></div>
+          <div class="tci-estacoes" id="tci-estacoes-inferior"></div>
+        </div>
+      </section>
+
+      <section class="tci-resultados" aria-label="Entregas da equipe">
+        <div class="tci-resultados-cabecalho">
+          <h3>Entregas</h3>
+          <button type="button" class="tci-btn-exportar" id="tci-btn-exportar" disabled>Exportar tudo (.md)</button>
+        </div>
+        <div class="tci-grade-cards" id="tci-grade-cards"></div>
+      </section>
+
+      <p class="tci-nota-rodape">Pesquisa de empresas via Google Places (Serper) com fallback gratuito no OpenStreetMap · Agentes rodando no Gemini 2.5 Flash, no seu próprio servidor.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // CONFIGURAÇÃO — troque pela URL do backend torre-corporativa-ia (server.js)
+  // Esta página NUNCA deve ter a chave do Gemini/Serper escrita nela: a chave
+  // mora só no .env do servidor. Esta página apenas chama o servidor.
+  // =========================================================================
+  const URL_API_TORRE = 'https://SEU-SERVIDOR-AQUI/api/executar-torre';
+
+  // Hash SHA-256 da senha de acesso (a senha em si não fica escrita aqui).
+  const HASH_SENHA = '3dc20d81b5c3dcc2c73f500e9f0cbfe80b818fc31fbc24edb3dcc2e31969c34c';
+
+  async function sha256Hex(texto) {
+    if (!(window.crypto && window.crypto.subtle)) return null;
+    const dados = new TextEncoder().encode(texto);
+    const buffer = await window.crypto.subtle.digest('SHA-256', dados);
+    return Array.from(new Uint8Array(buffer)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // ---------------------------------------------------------- cadeado --
+  const cadeado = document.getElementById('tci-cadeado');
+  const conteudo = document.getElementById('tci-conteudo');
+  const campoSenha = document.getElementById('tci-senha');
+  const botaoEntrar = document.getElementById('tci-entrar');
+  const erroSenha = document.getElementById('tci-erro-senha');
+  let torreJaIniciada = false;
+
+  async function tentarEntrar() {
+    const digest = await sha256Hex(campoSenha.value);
+    if (digest === null) {
+      erroSenha.textContent = 'Este site precisa estar em HTTPS para a senha funcionar.';
+      return;
+    }
+    if (digest === HASH_SENHA) {
+      cadeado.hidden = true;
+      conteudo.hidden = false;
+      try { sessionStorage.setItem('tci-autenticado', '1'); } catch (erro) { /* ambiente sem sessionStorage */ }
+      if (!torreJaIniciada) { iniciarTorre(); torreJaIniciada = true; }
+    } else {
+      erroSenha.textContent = 'Senha incorreta.';
+      campoSenha.value = '';
+      campoSenha.focus();
+    }
+  }
+
+  botaoEntrar.addEventListener('click', tentarEntrar);
+  campoSenha.addEventListener('keydown', (evento) => { if (evento.key === 'Enter') tentarEntrar(); });
+
+  try {
+    if (sessionStorage.getItem('tci-autenticado') === '1') {
+      cadeado.hidden = true;
+      conteudo.hidden = false;
+      torreJaIniciada = true;
+      iniciarTorre();
+    }
+  } catch (erro) { /* ambiente sem sessionStorage */ }
+
+  // ------------------------------------------------------ torre de IA --
+  function iniciarTorre() {
+    const AGENTES = [
+      { id: 'radar', andar: 'superior', nome: 'Radar', funcao: 'Pesquisa de Mercado', ala: 'Ala 1 · Cobertura', corHex: '#2f8fc2' },
+      { id: 'hunter', andar: 'superior', nome: 'Hunter', funcao: 'Prospecção de Leads', ala: 'Ala 2 · Cobertura', corHex: '#d98a33' },
+      { id: 'spark', andar: 'inferior', nome: 'Spark', funcao: 'Marketing & Copy', ala: 'Ala 3 · Térreo', corHex: '#c94577' },
+      { id: 'pixel', andar: 'inferior', nome: 'Pixel', funcao: 'Design & Identidade', ala: 'Ala 4 · Térreo', corHex: '#7c5cd9' },
+      { id: 'closer', andar: 'inferior', nome: 'Closer', funcao: 'Comercial & Fechamento', ala: 'Ala 5 · Térreo', corHex: '#2e9e6b' }
+    ];
+
+    let contadorSvg = 0;
+    function criarRoboSVG() {
+      contadorSvg += 1;
+      return `
+      <svg class="tci-robo" viewBox="0 0 74 86" fill="none" aria-hidden="true">
+        <ellipse cx="37" cy="80" rx="22" ry="5" fill="rgba(0,0,0,0.12)"></ellipse>
+        <rect x="20" y="40" width="34" height="30" rx="10" fill="#e7e9ec" stroke="#b9bfc6" stroke-width="1.5"></rect>
+        <rect x="26" y="48" width="22" height="14" rx="4" fill="#f4f5f7"></rect>
+        <g class="tci-braco-esq"><rect x="12" y="46" width="9" height="20" rx="4" fill="#d7dbe0" stroke="#b9bfc6" stroke-width="1.2"></rect></g>
+        <g class="tci-braco-dir"><rect x="53" y="46" width="9" height="20" rx="4" fill="#d7dbe0" stroke="#b9bfc6" stroke-width="1.2"></rect></g>
+        <rect x="18" y="12" width="38" height="28" rx="12" fill="#f4f5f7" stroke="#b9bfc6" stroke-width="1.5"></rect>
+        <rect x="25" y="22" width="24" height="8" rx="4" class="tci-led"></rect>
+        <line x1="37" y1="12" x2="37" y2="4" stroke="#b9bfc6" stroke-width="2"></line>
+        <circle cx="37" cy="3" r="3" fill="#b9bfc6"></circle>
+      </svg>`;
+    }
+
+    function criarEstacao(agente) {
+      const artigo = document.createElement('article');
+      artigo.className = 'tci-estacao';
+      artigo.dataset.agente = agente.id;
+      artigo.style.setProperty('--cor', agente.corHex);
+      artigo.innerHTML = `
+        <div class="tci-balao-fala" data-papel="balao"></div>
+        ${criarRoboSVG()}
+        <div class="tci-mesa"><div class="tci-monitor"><div class="tci-tela"></div></div></div>
+        <div class="tci-rotulo">
+          <div class="tci-nome">${agente.nome}</div>
+          <div class="tci-funcao">${agente.funcao}</div>
+          <div class="tci-ala">${agente.ala}</div>
+        </div>
+        <span class="tci-status-pill" data-papel="status">Em espera</span>
+      `;
+      return artigo;
+    }
+
+    const superior = document.getElementById('tci-estacoes-superior');
+    const inferior = document.getElementById('tci-estacoes-inferior');
+    AGENTES.forEach((agente) => (agente.andar === 'superior' ? superior : inferior).appendChild(criarEstacao(agente)));
+
+    const grade = document.getElementById('tci-grade-cards');
+    AGENTES.forEach((agente) => {
+      const card = document.createElement('div');
+      card.className = 'tci-card-resultado';
+      card.dataset.agente = agente.id;
+      card.style.setProperty('--cor', agente.corHex);
+      card.innerHTML = `
+        <div class="tci-cabecalho-card">
+          <h4>${agente.nome} · ${agente.funcao}</h4>
+          <button type="button" class="tci-btn-copiar" data-papel="copiar" disabled>Copiar</button>
+        </div>
+        <div class="tci-conteudo-card tci-vazio" data-papel="conteudo">Aguardando a torre entrar em ação...</div>
+      `;
+      grade.appendChild(card);
+      card.querySelector('[data-papel="copiar"]').addEventListener('click', () => {
+        const texto = card.dataset.textoPuro || '';
+        if (!texto) return;
+        navigator.clipboard.writeText(texto).then(() => {
+          const botao = card.querySelector('[data-papel="copiar"]');
+          const original = botao.textContent;
+          botao.textContent = 'Copiado!';
+          setTimeout(() => { botao.textContent = original; }, 1600);
+        });
+      });
+    });
+
+    function escaparHtml(texto) { return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function markdownParaHtml(bruto) {
+      const linhas = escaparHtml(bruto).split(/\r?\n/);
+      let html = ''; let listaAberta = null;
+      const fecharLista = () => { if (listaAberta) { html += `</${listaAberta}>`; listaAberta = null; } };
+      linhas.forEach((linhaBruta) => {
+        const linha = linhaBruta.trim();
+        if (!linha) { fecharLista(); return; }
+        const linhaFormatada = linha.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        const marcadorLista = linha.match(/^[-*]\s+(.*)/);
+        const marcadorNumerado = linha.match(/^\d+[.)]\s+(.*)/);
+        const titulo = linha.match(/^#{1,4}\s+(.*)/);
+        if (titulo) { fecharLista(); html += `<p><strong>${titulo[1].replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</strong></p>`; }
+        else if (marcadorLista) { if (listaAberta !== 'ul') { fecharLista(); html += '<ul>'; listaAberta = 'ul'; } html += `<li>${marcadorLista[1].replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</li>`; }
+        else if (marcadorNumerado) { if (listaAberta !== 'ol') { fecharLista(); html += '<ol>'; listaAberta = 'ol'; } html += `<li>${marcadorNumerado[1].replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</li>`; }
+        else { fecharLista(); html += `<p>${linhaFormatada}</p>`; }
+      });
+      fecharLista();
+      return html || '<p></p>';
+    }
+
+    function tabelaEmpresasHtml(empresas) {
+      if (!Array.isArray(empresas) || empresas.length === 0) return '';
+      const linhas = empresas.map((e) => `
+        <tr><td>${escaparHtml(e.nome || '')}</td><td>${escaparHtml(e.endereco || '')}</td>
+        <td>${escaparHtml(e.telefone || '—')}</td>
+        <td>${e.site ? `<a href="${escaparHtml(e.site)}" target="_blank" rel="noopener">site</a>` : '—'}</td></tr>`).join('');
+      return `<table class="tci-tabela-empresas"><thead><tr><th>Empresa</th><th>Endereço</th><th>Telefone</th><th>Site</th></tr></thead><tbody>${linhas}</tbody></table>`;
+    }
+
+    function empresasParaTexto(empresas) {
+      if (!Array.isArray(empresas) || empresas.length === 0) return '';
+      return empresas.map((e) => `- ${e.nome || 'Empresa sem nome'} — ${e.endereco || 'endereço não informado'}` + (e.telefone ? ` — ${e.telefone}` : '') + (e.site ? ` — ${e.site}` : '')).join('\n');
+    }
+
+    function estacaoPorId(id) { return document.querySelector(`.tci-estacao[data-agente="${id}"]`); }
+    function cardPorId(id) { return document.querySelector(`.tci-card-resultado[data-agente="${id}"]`); }
+
+    function resetarTudo() {
+      document.querySelectorAll('.tci-estacao').forEach((el) => {
+        el.classList.remove('tci-ativo', 'tci-concluido');
+        const balao = el.querySelector('[data-papel="balao"]');
+        balao.textContent = ''; balao.classList.remove('tci-mostrar-fixo');
+        el.querySelector('[data-papel="status"]').textContent = 'Em espera';
+      });
+      document.querySelectorAll('.tci-card-resultado').forEach((card) => {
+        const conteudoCard = card.querySelector('[data-papel="conteudo"]');
+        conteudoCard.classList.add('tci-vazio');
+        conteudoCard.innerHTML = 'Aguardando a torre entrar em ação...';
+        card.dataset.textoPuro = '';
+        card.querySelector('[data-papel="copiar"]').disabled = true;
+      });
+      document.getElementById('tci-eixo-central').querySelectorAll('.tci-particula').forEach((p) => p.remove());
+      document.getElementById('tci-btn-exportar').disabled = true;
+    }
+
+    function dispararParticula(corHex) {
+      const eixo = document.getElementById('tci-eixo-central');
+      const particula = document.createElement('div');
+      particula.className = 'tci-particula';
+      particula.style.setProperty('--cor-particula', corHex);
+      eixo.appendChild(particula);
+      particula.addEventListener('animationend', () => particula.remove());
+    }
+
+    function processarEvento(dados) {
+      const agenteDef = AGENTES.find((a) => a.id === dados.agente);
+      const estacao = estacaoPorId(dados.agente);
+      if (!estacao || !agenteDef) return;
+      const balao = estacao.querySelector('[data-papel="balao"]');
+      const statusEl = estacao.querySelector('[data-papel="status"]');
+
+      if (dados.status === 'ativo') {
+        estacao.classList.remove('tci-concluido');
+        estacao.classList.add('tci-ativo');
+        balao.textContent = dados.balao || 'Trabalhando...';
+        balao.classList.remove('tci-mostrar-fixo');
+        statusEl.textContent = 'Trabalhando';
+      } else if (dados.status === 'concluido') {
+        estacao.classList.remove('tci-ativo');
+        estacao.classList.add('tci-concluido');
+        statusEl.textContent = 'Concluído';
+        balao.textContent = 'Entrega pronta abaixo ↓';
+        balao.classList.add('tci-mostrar-fixo');
+        dispararParticula(agenteDef.corHex);
+
+        const card = cardPorId(dados.agente);
+        if (card && typeof dados.resultado === 'string') {
+          const conteudoCard = card.querySelector('[data-papel="conteudo"]');
+          conteudoCard.classList.remove('tci-vazio');
+          let htmlFinal = markdownParaHtml(dados.resultado);
+          let textoPuro = dados.resultado;
+          if (Array.isArray(dados.empresas) && dados.empresas.length > 0) {
+            htmlFinal = tabelaEmpresasHtml(dados.empresas) + htmlFinal;
+            textoPuro = empresasParaTexto(dados.empresas) + '\n\n' + dados.resultado;
+          }
+          conteudoCard.innerHTML = htmlFinal;
+          card.dataset.textoPuro = textoPuro;
+          card.querySelector('[data-papel="copiar"]').disabled = false;
+        }
+      }
+    }
+
+    function montarMarkdownExportacao(servico, nicho, cidade) {
+      const partes = [`# Torre Corporativa de IA — resultado da prospecção`, '', `**O que você oferece:** ${servico}`, `**Nicho / cliente-alvo:** ${nicho}`, `**Região:** ${cidade}`, ''];
+      AGENTES.forEach((agente) => {
+        const card = cardPorId(agente.id);
+        const texto = (card && card.dataset.textoPuro) || '_(sem entrega)_';
+        partes.push(`## ${agente.nome} — ${agente.funcao}`, '', texto, '');
+      });
+      return partes.join('\n');
+    }
+
+    function baixarArquivo(nome, conteudoTexto) {
+      const blob = new Blob([conteudoTexto], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = nome;
+      document.body.appendChild(link); link.click(); link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function mostrarAviso(texto, tipo) {
+      const aviso = document.getElementById('tci-aviso-topo');
+      aviso.textContent = texto;
+      aviso.className = `tci-aviso-topo tci-mostrar tci-${tipo}`;
+    }
+    function esconderAviso() { document.getElementById('tci-aviso-topo').className = 'tci-aviso-topo'; }
+
+    const form = document.getElementById('tci-form-torre');
+    const botaoAtivar = document.getElementById('tci-btn-ativar');
+    const botaoExportar = document.getElementById('tci-btn-exportar');
+    let fonteAtual = null;
+
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      if (URL_API_TORRE.includes('SEU-SERVIDOR-AQUI')) {
+        mostrarAviso('Configure a constante URL_API_TORRE no início do arquivo com o endereço do seu servidor torre-corporativa-ia antes de usar.', 'erro');
+        return;
+      }
+      const servico = document.getElementById('tci-campo-servico').value.trim();
+      const nicho = document.getElementById('tci-campo-nicho').value.trim();
+      const cidade = document.getElementById('tci-campo-cidade').value.trim();
+      if (!servico || !nicho || !cidade) { mostrarAviso('Preencha os três campos antes de ativar a torre.', 'erro'); return; }
+
+      esconderAviso();
+      resetarTudo();
+      botaoAtivar.disabled = true;
+      botaoAtivar.textContent = 'Equipe trabalhando...';
+      if (fonteAtual) fonteAtual.close();
+
+      const parametros = new URLSearchParams({ servico, nicho, cidade });
+      fonteAtual = new EventSource(`${URL_API_TORRE}?${parametros.toString()}`);
+
+      fonteAtual.onmessage = (evento) => {
+        let dados;
+        try { dados = JSON.parse(evento.data); } catch { return; }
+        if (dados.tipo === 'erro') {
+          mostrarAviso(dados.mensagem || 'Ocorreu um erro ao executar a torre.', 'erro');
+          fonteAtual.close(); botaoAtivar.disabled = false; botaoAtivar.textContent = 'Colocar Equipe para Trabalhar';
+          return;
+        }
+        if (dados.tipo === 'fim') {
+          mostrarAviso('Equipe concluiu o trabalho. Confira as entregas abaixo.', 'ok');
+          fonteAtual.close(); botaoAtivar.disabled = false; botaoAtivar.textContent = 'Colocar Equipe para Trabalhar';
+          botaoExportar.disabled = false;
+          return;
+        }
+        processarEvento(dados);
+      };
+      fonteAtual.onerror = () => {
+        mostrarAviso('Conexão com o servidor foi interrompida (verifique a URL do backend e o CORS).', 'erro');
+        fonteAtual.close(); botaoAtivar.disabled = false; botaoAtivar.textContent = 'Colocar Equipe para Trabalhar';
+      };
+    });
+
+    botaoExportar.addEventListener('click', () => {
+      const servico = document.getElementById('tci-campo-servico').value.trim();
+      const nicho = document.getElementById('tci-campo-nicho').value.trim();
+      const cidade = document.getElementById('tci-campo-cidade').value.trim();
+      baixarArquivo('torre-corporativa-ia-resultado.md', montarMarkdownExportacao(servico, nicho, cidade));
+    });
+  }
+})();
+</script>
+</body>
+</html>
