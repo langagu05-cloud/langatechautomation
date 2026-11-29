@@ -1,0 +1,18 @@
+{
+  "name": "torre-corporativa-ia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Torre Corporativa de Inteligência Artificial — prospecção e marketing B2B com 5 agentes (Radar, Hunter, Spark, Pixel, Closer) via Gemini, com busca real de empresas (Serper com fallback gratuito em OpenStreetMap).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@google/genai": "^1.13.0 || ^2.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}

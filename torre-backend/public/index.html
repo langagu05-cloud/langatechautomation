@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torre Corporativa de IA — Prospecção &amp; Marketing B2B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="envoltorio">
+
+  <header class="topo">
+    <div class="marca">
+      <h1>Torre Corporativa de IA</h1>
+      <p class="subtitulo">Radar · Hunter · Spark · Pixel · Closer — uma equipe de 5 robôs prospectando e criando marketing B2B para você</p>
+    </div>
+
+    <form class="painel-comando" id="form-torre">
+      <div class="campo">
+        <label for="campo-servico">O que sua empresa oferece</label>
+        <input type="text" id="campo-servico" name="servico" placeholder="Ex: Automação industrial, painéis elétricos e supervisórios" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="campo-nicho">Tipo de cliente / nicho</label>
+        <input type="text" id="campo-nicho" name="nicho" placeholder="Ex: Indústrias plásticas e moveleiras" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="campo-cidade">Cidade / região</label>
+        <input type="text" id="campo-cidade" name="cidade" placeholder="Ex: São Bento do Sul e Joinville" autocomplete="off">
+      </div>
+      <button type="submit" class="btn-ativar" id="btn-ativar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+        Colocar Equipe para Trabalhar
+      </button>
+    </form>
+
+    <div class="aviso-topo" id="aviso-topo" role="status"></div>
+  </header>
+
+  <section class="predio" aria-label="Torre corporativa em corte, com os cinco robôs trabalhando">
+    <div class="telhado" aria-hidden="true"></div>
+
+    <div class="andar andar-superior">
+      <div class="janela-fundo" aria-hidden="true">
+        <svg class="skyline" viewBox="0 0 400 120" preserveAspectRatio="none">
+          <circle cx="330" cy="26" r="16" fill="#fff3c4"></circle>
+          <rect x="10" y="55" width="34" height="65" fill="#9fc0d6"></rect>
+          <rect x="52" y="35" width="26" height="85" fill="#8fb2cb"></rect>
+          <rect x="86" y="68" width="30" height="52" fill="#a7c6da"></rect>
+          <rect x="124" y="44" width="22" height="76" fill="#93b5cd"></rect>
+          <rect x="230" y="60" width="28" height="60" fill="#9fc0d6"></rect>
+          <rect x="266" y="30" width="24" height="90" fill="#8bb0ca"></rect>
+          <rect x="300" y="72" width="34" height="48" fill="#a7c6da"></rect>
+          <rect x="360" y="50" width="26" height="70" fill="#93b5cd"></rect>
+        </svg>
+      </div>
+      <div class="vidraca" aria-hidden="true"></div>
+      <div class="piso piso-clara" aria-hidden="true"></div>
+      <div class="estacoes" id="estacoes-superior"></div>
+    </div>
+
+    <div class="eixo-central" id="eixo-central" aria-hidden="true">
+      <div class="duto"></div>
+    </div>
+
+    <div class="andar andar-inferior">
+      <div class="janela-fundo" aria-hidden="true">
+        <svg class="skyline" viewBox="0 0 400 120" preserveAspectRatio="none">
+          <rect x="10" y="55" width="34" height="65" fill="#7e97a3"></rect>
+          <rect x="52" y="35" width="26" height="85" fill="#718a98"></rect>
+          <rect x="86" y="68" width="30" height="52" fill="#86a0ac"></rect>
+          <rect x="230" y="60" width="28" height="60" fill="#7e97a3"></rect>
+          <rect x="266" y="30" width="24" height="90" fill="#718a98"></rect>
+          <rect x="300" y="72" width="34" height="48" fill="#86a0ac"></rect>
+        </svg>
+      </div>
+      <div class="vidraca" aria-hidden="true"></div>
+      <div class="piso piso-escura" aria-hidden="true"></div>
+      <div class="estacoes" id="estacoes-inferior"></div>
+    </div>
+  </section>
+
+  <section class="resultados" aria-label="Entregas da equipe">
+    <div class="resultados-cabecalho">
+      <h2>Entregas</h2>
+      <button type="button" class="btn-exportar" id="btn-exportar" disabled>Exportar tudo (.md)</button>
+    </div>
+    <div class="grade-cards" id="grade-cards"></div>
+  </section>
+
+  <p class="nota-rodape">
+    Pesquisa de empresas via Google Places (Serper) com fallback automático e gratuito no OpenStreetMap · Agentes rodando no Gemini 2.5 Flash.
+  </p>
+
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>
